@@ -1,0 +1,8 @@
+parameters:
+    level: 8
+    paths:
+        - app
+        - config
+        - tests
+    excludePaths:
+        - tests/fixtures/foto.jpg.php

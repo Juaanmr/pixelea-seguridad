@@ -1,0 +1,36 @@
+{
+    "name": "juaanmr/pixelea-seguridad",
+    "description": "Tres piezas de seguridad de Pixelea, con sus pruebas: subida de ficheros, peticiones a internet y rutas.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-exif": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^1.12",
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pixelea\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Pixelea\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "pruebas": "phpunit",
+        "analisis": "phpstan analyse --no-progress"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

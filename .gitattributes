@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Los ficheros de prueba se quedan byte a byte como están
+tests/fixtures/* -text
