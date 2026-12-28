@@ -15,6 +15,9 @@ final class PathTest extends TestCase
 
     private string $base;
 
+    /** @var list<string> */
+    private array $links = [];
+
     protected function setUp(): void
     {
         $this->root = Path::join(sys_get_temp_dir(), 'pixelea-' . bin2hex(random_bytes(8)));
@@ -26,6 +29,11 @@ final class PathTest extends TestCase
 
     protected function tearDown(): void
     {
+        // Primero los enlaces, para no borrar lo que hay al otro lado.
+        foreach ($this->links as $link) {
+            DIRECTORY_SEPARATOR === '/' ? unlink($link) : rmdir($link);
+        }
+
         $files = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::CHILD_FIRST
@@ -33,11 +41,7 @@ final class PathTest extends TestCase
 
         foreach ($files as $file) {
             self::assertInstanceOf(\SplFileInfo::class, $file);
-
-            // En Windows, un enlace a una carpeta se borra con rmdir().
-            $file->isDir() && !($file->isLink() && DIRECTORY_SEPARATOR === '/')
-                ? rmdir($file->getPathname())
-                : unlink($file->getPathname());
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
 
         rmdir($this->root);
@@ -174,10 +178,16 @@ final class PathTest extends TestCase
         Path::ensureDirectory($this->base . '/vistas/inicio.php/dentro-de-un-fichero');
     }
 
+    /** En Windows se usa una unión de carpetas, que no pide permisos y se resuelve igual. */
     private function link(string $target, string $link): void
     {
-        if (!@symlink($target, $link)) {
-            self::markTestSkipped('Windows pide permisos especiales para crear enlaces simbólicos.');
+        if (DIRECTORY_SEPARATOR === '/') {
+            symlink($target, $link);
+        } else {
+            exec('mklink /J ' . escapeshellarg(strtr($link, '/', '\\')) . ' ' . escapeshellarg(strtr($target, '/', '\\')));
         }
+
+        self::assertDirectoryExists($link);
+        $this->links[] = $link;
     }
 }

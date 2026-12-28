@@ -136,6 +136,10 @@ final class Path
             $cursor = $parent;
         }
 
+        // En Windows, si el destino de un enlace está escrito con el nombre corto, el largo
+        // no sale hasta la segunda pasada.
+        $real = realpath($real) ?: $real;
+
         return self::join(self::normalize($real), ...$missing);
     }
 
